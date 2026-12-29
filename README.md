@@ -9,6 +9,8 @@
 
 [FAQ: Частые вопросы](FAQ_RU.md)
 
+[Руководство для Android](ANDROID_GUIDE_RU.md)
+
 ---
 
 ## Что это

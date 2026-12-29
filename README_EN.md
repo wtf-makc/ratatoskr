@@ -7,6 +7,8 @@ carrying messages between its branches and its roots. Here it carries your traff
 
 [Русская версия](README.md)
 
+[Russian Android guide](ANDROID_GUIDE_RU.md)
+
 ---
 
 ## What it is

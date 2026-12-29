@@ -484,7 +484,7 @@ class MainActivity : Activity() {
         addView(smallButton(tr("Обновить список серверов сейчас")) { saveAll(); refreshTrackers(force = true) })
         addView(h1(tr("Сеть Yggdrasil")))
         cbPublic = check(tr("Публичный список пиров (publicpeers.neilalexander.dev)"), prefs.usePublicPeers).also { addView(it) }
-        addView(label(tr("Свои пиры, по одному в строке (tls://host:port, tcp://…, ?key=…)")))
+        addView(label(tr("Свои пиры, по одному в строке (tcp://, tls://, quic://, ?key=…)")))
         etPeers = edit("tls://213.21.229.37:443", prefs.customPeers, lines = 4).also { addView(it) }
         addView(label(tr("Сколько пиров держать (1–32)")))
         etTarget = edit("3", prefs.target.toString(), number = true).also { addView(it) }

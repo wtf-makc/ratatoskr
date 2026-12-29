@@ -45,6 +45,7 @@ apps → VPN (TUN) → tun2proxy ─SOCKS5→ tcp_node ══ Yggdrasil ══ t
 | **Updates** | the app and the service check GitHub releases and offer new versions; `sudo yggproxy update` on Linux downloads and installs one |
 | **Server list** | saved servers plus servers from trackers, ping to each and to the network root |
 | **Peer selection** | the client replaces its Yggdrasil peers while the ping to the server is above a threshold |
+| **Peer transports** | custom TCP/TLS/QUIC peers; server incoming peers use TCP |
 | **Speed limits** | for the whole server and per client, download and upload separately; applied live, no reconnects |
 | **Statistics** | the exit's clients and their traffic; Yggdrasil peers with their rate and share of traffic |
 | **Speed test** | iperf-like: client ↔ server over Yggdrasil, 10 s download and 10 s upload |

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ratatoskr Android mockups</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="toolbar">
+      <div>
+        <p class="eyebrow">Ratatoskr / Android UI</p>
+        <h1>Схематичные экраны приложения</h1>
+      </div>
+      <nav class="tabs" aria-label="Mockup-экраны">
+        <button type="button" data-screen="simple">Простой</button>
+        <button type="button" data-screen="servers">Серверы</button>
+        <button type="button" data-screen="client">Клиент</button>
+        <button type="button" data-screen="server">Сервер</button>
+        <button type="button" data-screen="status">Статус</button>
+      </nav>
+    </header>
+
+    <section class="workspace" aria-live="polite">
+      <aside class="info">
+        <span class="mockup-badge">MOCKUP</span>
+        <h2 id="screenTitle">Простой режим</h2>
+        <p id="screenSubtitle">Главный экран и подключение</p>
+        <dl>
+          <div><dt>Платформа</dt><dd>Android 8+</dd></div>
+          <div><dt>Режимы</dt><dd>Клиент / сервер</dd></div>
+          <div><dt>Транспорт</dt><dd>SOCKS / CKR / QUIC</dd></div>
+        </dl>
+      </aside>
+
+      <div class="phone-stage" aria-label="Макет экрана Android">
+        <div class="phone">
+          <div class="statusbar"><span>09:41</span><span>● ◒ ▰</span></div>
+          <div id="screen" class="screen"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="/canvas.js"></script>
+</body>
+</html>

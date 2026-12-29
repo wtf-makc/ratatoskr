@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "initialization": "module",
+  "canvases": [
+    {
+      "id": "ratatoskr-android-mockups",
+      "displayName": "Ratatoskr Android Mockups",
+      "description": "Показывает схематичные экраны приложения Ratatoskr для Android.",
+      "actions": [
+        {
+          "name": "select_screen",
+          "description": "Выбирает один из mockup-экранов.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "screen": {
+                "type": "string",
+                "enum": ["simple", "servers", "client", "server", "status"]
+              }
+            },
+            "required": ["screen"]
+          }
+        },
+        {
+          "name": "list_screens",
+          "description": "Возвращает доступные mockup-экраны."
+        }
+      ]
+    }
+  ]
+}

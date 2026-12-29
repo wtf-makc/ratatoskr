@@ -326,7 +326,7 @@ object I18n {
         "Разрешить запросить снова" to "Allow a new request",
         "Разрешить клиентам доступ в мою LAN" to "Allow clients into my LAN",
         "Сайты Yggdrasil и ALFIS (.ygg, .anon…) — через свой узел, рядом с интернетом" to "Yggdrasil and ALFIS sites (.ygg, .anon…) — through our own node, next to the internet",
-        "Свои пиры, по одному в строке (tcp://, tls://, quic://, ?key=…)" to "Own peers, one per line (tcp://, tls://, quic://, ?key=…)",
+        "Свои пиры, по одному в строке (tcp://, tls://, quic://, ws://, wss://, ?key=…)" to "Own peers, one per line (tcp://, tls://, quic://, ws://, wss://, ?key=…)",
         "Связь с сервером выхода: " to "Link to the exit server: ",
         "Сделать публичным" to "Make public",
         "Сделать публичным…" to "Make public…",

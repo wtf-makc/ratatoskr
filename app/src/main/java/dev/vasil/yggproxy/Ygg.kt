@@ -1,5 +1,6 @@
 package dev.vasil.yggproxy
 
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.io.InputStream
@@ -11,6 +12,30 @@ import java.net.URL
 import javax.net.ssl.HttpsURLConnection
 
 object Ygg {
+    private val PEER_SCHEMES = listOf("tcp://", "tls://", "quic://", "ws://", "wss://")
+
+    fun isPeerUri(uri: String): Boolean =
+        uri.length < 300 && uri.none(Char::isWhitespace) && PEER_SCHEMES.any { uri.startsWith(it) }
+
+    private fun countPeerUris(value: Any?): Int = when (value) {
+        is JSONObject -> {
+            var count = 0
+            val keys = value.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                if (isPeerUri(key)) count++
+                count += countPeerUris(value.opt(key))
+            }
+            count
+        }
+        is JSONArray -> {
+            var count = 0
+            for (i in 0 until value.length()) count += countPeerUris(value.opt(i))
+            count
+        }
+        else -> 0
+    }
+
     // Local ports, all on 127.0.0.1.
     const val CLIENT_SOCKS = 10808     // tcp_node --connect 10808:[server]:PORT
     const val EXIT_SOCKS = 10800       // ygghelper server, exposed as --forward PORT:10800
@@ -89,7 +114,7 @@ object Ygg {
         val t = text.trim()
         if (!t.startsWith("yggproxy://")) emptyList()
         else android.net.Uri.parse(t).getQueryParameters("peer")
-            .filter { (it.startsWith("tcp://") || it.startsWith("tls://")) && it.length < 200 && it.none(Char::isWhitespace) }
+            .filter { isPeerUri(it) }
     } catch (_: Exception) { emptyList() }
 
     /** Where clients reach our peer port: [Prefs.peerHost], else this device's own addresses. */
@@ -175,7 +200,7 @@ object Ygg {
                         val peers = ArrayList<String>()
                         repeat(minOf(i.read(), 8)) {
                             val u = String(readN(i, i.read()))
-                            if (u.startsWith("tcp://") || u.startsWith("tls://")) peers += u
+                            if (isPeerUri(u)) peers += u
                         }
                         serverFromText(server)?.let { if (peers.isNotEmpty()) State.serverPeers[it] = peers }
                     } catch (_: Exception) {}
@@ -506,7 +531,8 @@ object Ygg {
             if (c.responseCode != 200) throw IllegalStateException("HTTP ${c.responseCode}")
             val body = c.inputStream.readBytes()
             val text = String(body, Charsets.UTF_8)
-            if (!text.trimStart().startsWith("{") || !(text.contains("tls://") || text.contains("tcp://")))
+            val root = try { JSONObject(text) } catch (_: Exception) { null }
+            if (root == null || countPeerUris(root) == 0)
                 throw IllegalStateException(tr("неожиданный формат списка"))
             val tmp = File(dst.path + ".tmp")
             tmp.writeBytes(body)

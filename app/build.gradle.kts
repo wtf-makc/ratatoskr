@@ -21,10 +21,22 @@ android {
         create("release") {
             val ks = System.getenv("KEYSTORE_FILE")
             if (ks != null && file(ks).exists()) {
+                val storePassword = System.getenv("KEYSTORE_PASSWORD")
+                val keyAlias = System.getenv("KEY_ALIAS")?.trim()
+                val keyPassword = System.getenv("KEY_PASSWORD")
+                if (storePassword.isNullOrEmpty()) {
+                    throw GradleException("KEYSTORE_PASSWORD is missing")
+                }
+                if (keyAlias.isNullOrEmpty()) {
+                    throw GradleException("KEY_ALIAS is missing")
+                }
+                if (keyPassword.isNullOrEmpty()) {
+                    throw GradleException("KEY_PASSWORD is missing")
+                }
                 storeFile = file(ks)
-                storePassword = System.getenv("KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("KEY_ALIAS")
-                keyPassword = System.getenv("KEY_PASSWORD")
+                storePassword = storePassword
+                keyAlias = keyAlias
+                keyPassword = keyPassword
             } else {
                 val dbg = signingConfigs.getByName("debug")
                 storeFile = dbg.storeFile; storePassword = dbg.storePassword

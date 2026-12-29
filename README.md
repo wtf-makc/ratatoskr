@@ -7,6 +7,8 @@
 
 [English version](README_EN.md)
 
+[FAQ: Частые вопросы](FAQ_RU.md)
+
 ---
 
 ## Что это

@@ -47,7 +47,7 @@ Ratatoskr превращает любой телефон или компьюте
 | **Обновления** | приложение и служба сами проверяют новые релизы на GitHub и предлагают обновиться; `sudo yggproxy update` на Linux скачивает и ставит новую версию |
 | **Список серверов** | сохранённые серверы и серверы от трекеров, пинг до каждого и до корня сети |
 | **Выбор пиров** | клиент сам меняет пиров Yggdrasil, пока пинг до сервера выше порога |
-| **Транспорт пиров** | пользовательские пиры TCP/TLS/QUIC; входящие пиры сервера — TCP |
+| **Транспорт пиров** | собственные пиры Android: TCP/TLS/QUIC/WebSocket (ws/wss); входящие пиры сервера — TCP |
 | **Ограничение скорости** | на весь сервер и на каждого клиента, отдельно приём и отдача; меняется на лету, без обрыва соединений |
 | **Статистика** | клиенты сервера и их трафик; пиры Yggdrasil, их скорость и доля трафика |
 | **Тест скорости** | как iperf: клиент ↔ сервер через Yggdrasil, 10 с приём и 10 с отдача |
@@ -243,12 +243,12 @@ gradle assembleRelease                              # подпись: KEYSTORE_F
 
 # Windows (кросс-сборка на Linux: rustup target add x86_64-pc-windows-gnu, пакет mingw-w64;
 # wintun.dll из https://www.wintun.net, путь — WINTUN_DLL)
-(cd ~/yggdrasil-lite && cargo build --release --target x86_64-pc-windows-gnu --bin tcp_node --features upstream-tls,html)
+(cd ~/yggdrasil-lite && cargo build --release --target x86_64-pc-windows-gnu --bin tcp_node --features upstream-tls,upstream-ws,upstream-wss,upstream-quic,html)
 (cd ygghelper && cargo build --release --target x86_64-pc-windows-gnu)
 (cd desktop && cargo build --release --target x86_64-pc-windows-gnu)
 
 # Linux
-(cd ~/yggdrasil-lite && cargo build --release --bin tcp_node --features upstream-tls,html)
+(cd ~/yggdrasil-lite && cargo build --release --bin tcp_node --features upstream-tls,upstream-ws,upstream-wss,upstream-quic,html)
 (cd ygghelper && cargo build --release)
 (cd desktop && cargo build --release)                                                   # с окном
 (cd desktop && cargo build --release --no-default-features --target x86_64-unknown-linux-musl)  # для серверов (статичный)

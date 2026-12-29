@@ -10,7 +10,10 @@ fn pick(var: &str, default: &str) -> PathBuf {
     });
     println!("cargo:rerun-if-changed={}", p.display());
     if !p.is_file() {
-        panic!("{var}: {} not found (build tcp_node with --features upstream-tls,html and ygghelper first)", p.display());
+        panic!(
+            "{var}: {} not found (build tcp_node with --features upstream-tls,upstream-ws,upstream-wss,upstream-quic,html and ygghelper first)",
+            p.display()
+        );
     }
     p
 }

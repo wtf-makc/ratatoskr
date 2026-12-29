@@ -1,8 +1,7 @@
 name: Release
 
-# Everything for a release, built on the GitHub servers and published as one release:
-# the Android app, the Termux tracker, the Linux binaries (with and without the window)
-# and the Windows one. The tag says the version: v0.1.28 -> the app's versionCode 28.
+# Full releases include Android, Termux, Linux, and Windows artifacts. Android-only
+# releases can use the native libraries checked into the app repository.
 on:
   push:
     tags: ["v*"]
@@ -11,29 +10,49 @@ on:
       tag:
         description: "Tag to publish (e.g. v0.1.28)"
         required: true
+        type: string
+      android_only:
+        description: "Publish only the Android APK using checked-in native libraries"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
 
 env:
-  YGG_LITE_REPO: https://github.com/vasil646srb/yggdrasil-lite.git
+  YGG_LITE_REPO: https://github.com/wtf-makc/yggdrasil-lite.git
   YGG_LITE_BRANCH: ratatoskr
   ANDROID_API: 26
 
 jobs:
-  # The version comes from the tag: v0.1.28 -> the app's versionCode 28.
+  # The app versionCode is the final numeric component of the release tag.
   prepare:
     name: The version
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.version.outputs.tag }}
       code: ${{ steps.version.outputs.code }}
+      android_only: ${{ steps.version.outputs.android_only }}
     steps:
       - id: version
+        env:
+          TAG_INPUT: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          ANDROID_ONLY_INPUT: ${{ inputs.android_only || false }}
         run: |
-          TAG="${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}"
+          TAG="$TAG_INPUT"
+          CODE="${TAG##*.}"
+          if [[ ! "$CODE" =~ ^[0-9]+$ ]]; then
+            echo "::error::Release tag must end in a numeric version component: $TAG"
+            exit 1
+          fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "code=$(echo "${TAG#v}" | cut -d. -f2)" >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          if [[ "$TAG" == "v0.1.31" || "$ANDROID_ONLY_INPUT" == "true" ]]; then
+            echo "android_only=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "android_only=false" >> "$GITHUB_OUTPUT"
+          fi
 
   # The Android app: the native libraries for the three ABIs and the APK itself.
   android:
@@ -44,6 +63,7 @@ jobs:
       - uses: actions/checkout@v4
       # Before the cache: the action would create the directory itself and the clone would fail.
       - name: yggdrasil-lite (tcp_node)
+        if: needs.prepare.outputs.android_only != 'true'
         run: git clone --depth 1 -b "$YGG_LITE_BRANCH" "$YGG_LITE_REPO" lite
       - uses: actions/setup-java@v4
         with:
@@ -65,11 +85,14 @@ jobs:
           [ -d "$NDK" ] || NDK="$(ls -d "$SDK"/ndk/* | tail -1)"
           echo "ANDROID_NDK_HOME=$NDK" >> "$GITHUB_ENV"
       - uses: dtolnay/rust-toolchain@stable
+        if: needs.prepare.outputs.android_only != 'true'
         with:
           targets: aarch64-linux-android, armv7-linux-androideabi, x86_64-linux-android
       - name: cargo-ndk
+        if: needs.prepare.outputs.android_only != 'true'
         run: cargo install cargo-ndk --locked
       - uses: Swatinem/rust-cache@v2
+        if: needs.prepare.outputs.android_only != 'true'
         with:
           workspaces: |
             . -> target
@@ -77,6 +100,7 @@ jobs:
             lite -> target
           key: android
       - name: the native libraries
+        if: needs.prepare.outputs.android_only != 'true'
         run: TCP_NODE_SRC=lite ./build-native.sh
       # The same key the published APK is signed with: the app installs over the old one.
       - name: the signing key
@@ -138,6 +162,7 @@ jobs:
   # The tracker in Termux: the same program for Android, without the window.
   termux:
     name: Tracker for Termux
+    if: needs.prepare.outputs.android_only != 'true'
     runs-on: ubuntu-latest
     needs: prepare
     steps:
@@ -181,6 +206,7 @@ jobs:
   # Linux: the program with the window and the one for servers (static, any Linux).
   linux:
     name: Linux binaries
+    if: needs.prepare.outputs.android_only != 'true'
     runs-on: ubuntu-latest
     needs: prepare
     steps:
@@ -203,8 +229,8 @@ jobs:
           key: linux
       - name: tcp_node and ygghelper for Linux
         run: |
-          (cd lite && cargo build --release --bin tcp_node --features upstream-tls,html)
-          (cd lite && cargo build --release --target x86_64-unknown-linux-musl --bin tcp_node --features upstream-tls,html)
+          (cd lite && cargo build --release --bin tcp_node --features upstream-tls,upstream-ws,upstream-wss,upstream-quic,html)
+          (cd lite && cargo build --release --target x86_64-unknown-linux-musl --bin tcp_node --features upstream-tls,upstream-ws,upstream-wss,upstream-quic,html)
           (cd ygghelper && cargo build --release)
           (cd ygghelper && cargo build --release --target x86_64-unknown-linux-musl)
       - name: yggproxy with the window
@@ -232,6 +258,7 @@ jobs:
   # Windows: the same program, cross-built.
   windows:
     name: Windows binary
+    if: needs.prepare.outputs.android_only != 'true'
     runs-on: ubuntu-latest
     needs: prepare
     steps:
@@ -259,7 +286,7 @@ jobs:
           key: windows
       - name: tcp_node and ygghelper for Windows
         run: |
-          (cd lite && cargo build --release --target x86_64-pc-windows-gnu --bin tcp_node --features upstream-tls,html)
+          (cd lite && cargo build --release --target x86_64-pc-windows-gnu --bin tcp_node --features upstream-tls,upstream-ws,upstream-wss,upstream-quic,html)
           (cd ygghelper && cargo build --release --target x86_64-pc-windows-gnu)
       - name: yggproxy for Windows
         run: |
@@ -285,7 +312,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ needs.prepare.outputs.tag }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref || needs.prepare.outputs.tag }}
       - uses: actions/download-artifact@v4
         with:
           path: dist
@@ -306,5 +333,5 @@ jobs:
           if gh release view "$TAG" > /dev/null 2>&1; then
             gh release upload "$TAG" dist/* --clobber
           else
-            gh release create "$TAG" dist/* --title "$TAG" --notes-file "$NOTES"
+            gh release create "$TAG" dist/* --title "$TAG" --notes-file "$NOTES" --target "$GITHUB_SHA"
           fi

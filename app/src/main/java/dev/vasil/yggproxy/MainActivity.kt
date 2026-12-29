@@ -534,9 +534,9 @@ class MainActivity : Activity() {
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(8), dp(8), dp(8), dp(8)) }
         box.addView(row(smallButton(tr("Копировать")) { copy(State.logsText()) },
             smallButton(tr("Экспорт в файл")) { exportLogs() },
-            smallButton(tr("Очистить")) { State.clearLogs(); tvLogs.text = "" }))
-        tvLogs = mono("").apply { textSize = 11f; setTextIsSelectable(true) }
-        logScroll = ScrollView(this).apply { addView(tvLogs) }
+            smallButton(tr("Очистить")) { State.clearLogs(); tvLogs.text = ""; logScroll.scrollTo(0, 0) }))
+        tvLogs = mono("").apply { textSize = 11f; setTextIsSelectable(false) }
+        logScroll = ScrollView(this).apply { isFillViewport = true; addView(tvLogs) }
         box.addView(logScroll, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
         return box
     }
@@ -1099,9 +1099,16 @@ class MainActivity : Activity() {
             }
         }
         if (current == 3 && settingsSub == 1) {
-            val atBottom = !logScroll.canScrollVertically(1)
-            tvLogs.text = State.logsText()
-            if (atBottom) logScroll.post { logScroll.fullScroll(View.FOCUS_DOWN) }
+            val text = State.logsText()
+            if (text != tvLogs.text.toString()) {
+                val atBottom = !logScroll.canScrollVertically(1)
+                val scrollY = logScroll.scrollY
+                tvLogs.text = text
+                logScroll.post {
+                    if (atBottom) logScroll.fullScroll(View.FOCUS_DOWN)
+                    else logScroll.scrollTo(0, scrollY)
+                }
+            }
         }
     }
 

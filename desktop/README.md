@@ -161,7 +161,7 @@ VPN на Windows: `ygghelper tun` создаёт адаптер Wintun `yggproxy
 
 ```sh
 # tcp_node (из yggdrasil-lite) и ygghelper для хоста
-(cd ~/yggdrasil-lite && cargo build --release --bin tcp_node --features upstream-tls,html)
+(cd ~/yggdrasil-lite && cargo build --release --bin tcp_node --features upstream-tls,upstream-ws,upstream-wss,upstream-quic,html)
 (cd ../ygghelper && cargo build --release)
 cargo build --release                                            # с окном
 cargo build --release --no-default-features --target-dir target/server   # для серверов, без GUI
